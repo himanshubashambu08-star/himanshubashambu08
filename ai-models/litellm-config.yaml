@@ -1,0 +1,88 @@
+# Generated from models.txt. Each alias is usable as: claude --model <alias>
+model_list:
+  - model_name: qwen3-coder   # Qwen3-Coder 480B-A35B (best open coding agent)
+    litellm_params:
+      model: openrouter/qwen/qwen3-coder
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: qwen3-coder-30b   # Qwen3-Coder 30B-A3B (cheap, fast)
+    litellm_params:
+      model: openrouter/qwen/qwen3-coder-30b-a3b-instruct
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: glm-4.6   # Zhipu GLM-4.6
+    litellm_params:
+      model: openrouter/z-ai/glm-4.6
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: glm-4.5-air   # Zhipu GLM-4.5-Air
+    litellm_params:
+      model: openrouter/z-ai/glm-4.5-air
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: kimi-k2   # Moonshot Kimi K2
+    litellm_params:
+      model: openrouter/moonshotai/kimi-k2
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: deepseek-v3.1   # DeepSeek V3.1
+    litellm_params:
+      model: openrouter/deepseek/deepseek-chat-v3.1
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: deepseek-r1   # DeepSeek R1 (reasoning)
+    litellm_params:
+      model: openrouter/deepseek/deepseek-r1
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: gpt-oss-120b   # OpenAI gpt-oss 120B
+    litellm_params:
+      model: openrouter/openai/gpt-oss-120b
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: gpt-oss-20b   # OpenAI gpt-oss 20B
+    litellm_params:
+      model: openrouter/openai/gpt-oss-20b
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: devstral   # Mistral Devstral
+    litellm_params:
+      model: openrouter/mistralai/devstral-small
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: minimax-m2   # MiniMax M2
+    litellm_params:
+      model: openrouter/minimax/minimax-m2
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: qwen3-235b   # Qwen3 235B (general)
+    litellm_params:
+      model: openrouter/qwen/qwen3-235b-a22b
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: llama-4-maverick   # Meta Llama 4 Maverick
+    litellm_params:
+      model: openrouter/meta-llama/llama-4-maverick
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: llama-3.3-70b   # Meta Llama 3.3 70B
+    litellm_params:
+      model: openrouter/meta-llama/llama-3.3-70b-instruct
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: gemma-3-27b   # Google Gemma 3 27B
+    litellm_params:
+      model: openrouter/google/gemma-3-27b-it
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: mistral-small   # Mistral Small 3.2
+    litellm_params:
+      model: openrouter/mistralai/mistral-small-3.2-24b-instruct
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: phi-4   # Microsoft Phi-4
+    litellm_params:
+      model: openrouter/microsoft/phi-4
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: amazon-nova-pro   # Amazon Nova Pro
+    litellm_params:
+      model: openrouter/amazon/nova-pro-v1
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: amazon-nova-lite   # Amazon Nova Lite
+    litellm_params:
+      model: openrouter/amazon/nova-lite-v1
+      api_key: os.environ/OPENROUTER_API_KEY
+  - model_name: amazon-nova-micro   # Amazon Nova Micro
+    litellm_params:
+      model: openrouter/amazon/nova-micro-v1
+      api_key: os.environ/OPENROUTER_API_KEY
+
+litellm_settings:
+  drop_params: true
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
