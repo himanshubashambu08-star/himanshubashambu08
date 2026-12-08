@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Air Brake Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coach, dashboard-serious; Hinglish
+   IDEA: the truck's air-pressure gauge + yellow/red dash knobs
+   PICTURE: big pressure gauge whose needle = your accuracy, ticks = exam numbers
+   COLOUR and TYPE: white / black, brake-knob red #d7191c, knob yellow #f5b800; Archivo wide
+   LAYOUT: gauge + score on top band, one calm question column below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#121316,#eef0f2);--mut:light-dark(#5d6168,#a3a8b0);--line:light-dark(#e3e5e8,#2a2d33);--card:light-dark(#f6f7f8,#181a1e);--red:#d7191c;--yel:#f5b800;--ok:light-dark(#127a3a,#3ccf78);--okbg:light-dark(#e6f6ec,#12301f);--badbg:light-dark(#fdeaea,#3a1517)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.top{background:#121316;color:#fff;padding:18px max(4vw,16px) 22px;border-bottom:6px solid var(--yel)}
+.top .in{max-width:980px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px;align-items:center}
+h1{font-stretch:118%;font-weight:850;font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.sub{color:#c4c8ce;margin:0}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}
+.stat b{display:block;font-size:26px;font-stretch:115%;font-weight:800;line-height:1}
+.stat span{font-size:13px;color:#aeb3ba}
+.gauge{width:100%;max-width:260px;justify-self:end}
+.bar{height:6px;background:#2c2f35;border-radius:3px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .3s}
+main{max-width:760px;margin:auto;padding:24px max(4vw,16px) 60px}
+.qn{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.q{font-size:clamp(20px,3.2vw,24px);font-weight:700;line-height:1.3;margin:6px 0 18px;text-wrap:pretty}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;min-height:52px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line);font-weight:800;font-size:14px}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.good .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{border-color:var(--red);background:var(--badbg)}.opt.bad .k{background:var(--red);color:#fff;border-color:var(--red)}
+.opt:disabled{cursor:default}
+.fb{margin-top:18px;border-radius:14px;padding:16px 18px;border-left:8px solid var(--ok);background:var(--okbg);animation:pop .25s ease}
+.fb.wrong{border-color:var(--red);background:var(--badbg)}
+.fb h3{margin:0 0 8px;font-size:19px}
+.fb p{margin:8px 0}
+.fb .lab{font-weight:800}
+.trick{background:var(--yel);color:#121316;border-radius:10px;padding:10px 12px;font-weight:600}
+.note{font-size:14px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}
+@keyframes pop{from{transform:translateY(6px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fb{animation:none}.bar i{transition:none}}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.yel{background:var(--yel);border-color:var(--yel);color:#121316}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.mode{text-align:start;padding:16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:88px}
+.mode:hover{border-color:var(--ink)}.mode b{display:block;font-size:18px}.mode span{color:var(--mut);font-size:14px}
+.range{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.range input{width:84px;min-height:44px;font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.wl{list-style:none;padding:0;margin:14px 0}.wl li{padding:12px 0;border-bottom:1px solid var(--line)}
+.wl .a{color:var(--ok);font-weight:700}
+.big{font-size:clamp(44px,9vw,72px);font-weight:900;font-stretch:120%;line-height:1}
+@media(max-width:640px){.top .in{grid-template-columns:1fr}.gauge{justify-self:center;max-width:230px}.stats{justify-content:space-between}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <h1>Air Brake Quiz</h1>
+    <p class="sub">SOSA Module 12 · 135 sawaal · galat hone par samjhaunga, example ke saath</p>
+    <div class="stats">
+      <div class="stat"><b id="sScore">0</b><span>Sahi</span></div>
+      <div class="stat"><b id="sWrong">0</b><span>Galat</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>Streak 🔥</span></div>
+      <div class="stat"><b id="sLeft">–</b><span>Baaki</span></div>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+  </div>
+  <svg class="gauge" id="gauge" viewBox="0 0 240 200" role="img" aria-label="Accuracy gauge"></svg>
+</div></header>
+<main id="app"></main>
+
+<script>
+{
+const Q=[
+["If the air pressure reaches 150 psi, the safety valve will open and prevent damaging of the air brake system. The safety valve is located on",["Brake chamber","Air dryer","Air tank","Governor"],2,"Safety valve supply/wet tank (pehla air tank) par laga hota hai. Pressure 150 psi pahunchte hi khul kar extra hawa bahar nikal deta hai.","Pressure cooker ki seeti cooker ke upar hi lagi hoti hai. Pressure zyada hua to seeti baji. Yahan cooker = air tank, seeti = safety valve.","Tank pe seeti, 150 pe bajti."],
+["Low Air Warning Device must activate on or before",["552 kPa (80 psi)","690 kPa (100 psi)","621 kPa (90 psi)","380 kPa (55 psi)"],3,"Pressure 55 psi (380 kPa) tak girte hi red light aur buzzer chalu ho jaana chahiye. Usse pehle bhi chale to theek hai, baad mein nahi.","Car mein fuel kam hone par petrol light jalti hai. Truck mein hawa kam hone par 55 psi par buzzer bajta hai.","55 = Five-Five, warning ki cheekh-cheekh."],
+["Under Ontario HTA, your air pressure must not drop below ___ psi while vehicle is in operation",["621 kPa (90 psi)","552 kPa (80 psi)","690 kPa (100 psi)","311 kPa (45 psi)"],1,"Ontario HTA ke hisaab se gaadi chalate waqt air pressure 80 psi se neeche nahi jaana chahiye.","Highway par gauge 75 psi dikhaye to gaadi legal nahi hai. Side mein lagao aur check karo.","Chalte waqt 80 se kam? Gaadi bandh."],
+["Minimum governor cut-out is",["828 kPa (120 psi)","690 kPa (100 psi)","621 kPa (90 psi)","552 kPa (80 psi)"],1,"Cut-out = governor compressor ko 'bas, ab hawa mat bharo' kehta hai. Minimum cut-out 100 psi hai, maximum 145 psi.","AC ka thermostat: room thanda ho gaya to compressor band. Yahan tank bhar gaya (100–145 ke beech) to compressor ka bharna band.","Cut-OUT = bas OUT: 100 se 145."],
+["You should not lose more than 3 psi within",["2 minutes","1 minute","4 minutes","3 minutes"],1,"Air leakage test hamesha 1 minute ka hota hai. Straight truck mein 1 minute mein 3 psi se zyada nahi girna chahiye.","Stopwatch 60 second par lagao, gauge dekhte raho. 120 se 116 gira to 4 psi, matlab fail (straight truck).","Leakage test = 1 minute ka khel."],
+["Maximum governor cut-out pressure is",["690 kPa (100 psi)","1000 kPa (145 psi)","552 kPa (80 psi)","621 kPa (90 psi)"],1,"Governor compressor ko 145 psi tak band kar dena chahiye. Isse upar gaya to governor kharab hai (safety valve 150 par bachata hai).","Paani ki tanki ka float valve: tanki full hone se pehle hi motor band. 145 = full, 150 = overflow (safety valve).","145 governor ka max, 150 safety valve."],
+["You must not lose ___, ___, ___ psi air within a minute on a straight truck, tractor-trailer, tractor and two trailers",["1, 2, 3 psi","2, 3, 9 psi","3, 4, 6 psi","6, 4, 1 psi"],2,"Applied leakage limit 1 minute mein: straight truck 3 psi, tractor-trailer 4 psi, tractor + 2 trailers 6 psi.","Jitne zyada dabbe (trailers), utni zyada pipes aur joints, isliye thodi zyada chhoot milti hai.","3-4-6: dabbe badhe, chhoot badhi."],
+["Air pressure must build up from 85 to 100 psi within 2 minutes engine running at",["500 rpm to 100 rpm","600 rpm to 900 rpm","100 rpm to 1200 rpm","800 rpm to 1200 rpm"],1,"Build-up test engine 600–900 rpm (fast idle) par hota hai. Hawa 85 se 100 psi tak 2 minute ke andar bharni chahiye.","Phone charging test jaisa: normal charger par 2 minute mein itna charge na ho to charger (compressor) weak hai.","6-9 rpm, 85-100 psi, 2 minute."],
+["Minimum governor cut-in is",["552 kPa (80 psi)","828 kPa (120 psi)","621 kPa (90 psi)","380 kPa (55 psi)"],0,"Cut-in = governor compressor ko dobara chalu karta hai. Minimum cut-in 80 psi hai.","Tank 120 par full ho kar band hua. Brakes use karte karte pressure 95–100 par aaya to compressor dobara chalu.","Cut-IN = compressor IN action: kam se kam 80."],
+["Governor must cut-in ___ psi lower than cut-out pressure",["45–60 psi","10–30 psi","30–50 psi","20–25 psi"],3,"Cut-in hamesha cut-out se 20–25 psi neeche hota hai.","Cut-out 120 psi, to cut-in 95–100 psi (120 − 20/25).","Out se In: 20-25 ka gap."],
+["Air pressure must build up from ___ engine running 600 rpm to 900 rpm within 2 minutes",["100 to 120 psi","50 to 80 psi","85 to 100 psi","120 to 135 psi"],2,"Build-up test: 85 se 100 psi, 2 minute mein, 600–900 rpm par.","Gauge 85 par hai, stopwatch chalu karo, engine 600–900 rpm par rakho. 2 minute se pehle 100 aana chahiye.","85 se 100, do minute mein."],
+["Air brake practical test must not be performed if the air pressure is under",["828 kPa (120 psi)","690 kPa (100 psi)","621 kPa (90 psi)","552 kPa (80 psi)"],3,"Book key: 80 psi (552 kPa) se kam pressure par practical test nahi karna.","Test shuru karne se pehle gauge dekho. 80 se kam hai to pehle hawa bharo.","Practical test: 80 se kam par mat karo."],
+["Spring brakes will start to apply when the air pressure drops to",["345 kPa (50 psi)","449 kPa (65 psi)","552 kPa (80 psi)","380 kPa (55 psi)"],3,"Book key: 55 psi (380 kPa). Hawa girte girte spring brakes apne aap lagne lagte hain, taaki gaadi bina brake ke na rahe.","Spring ko hawa daba kar rakhti hai. Hawa gayi to spring khul kar brake laga deta hai, jaise mousetrap.","Book answer: 55 par spring brake."],
+["Air loss rate test fails with tractor-trailer if the loss rate is above",["35 kPa (5 psi)","14 kPa (2 psi)","28 kPa (4 psi)","41 kPa (6 psi)"],2,"Tractor-trailer ki limit 4 psi per minute hai. Isse zyada gira to fail.","3-4-6 wala rule: beech wala number 4 = tractor-trailer.","Tractor-Trailer = 2 T = 4 psi."],
+["Trailer supply valve will automatically close and stop the air supply to the trailer if pressure drops below",["345 kPa (50 psi)","414 kPa (65 psi)","380 kPa (55 psi)","311 kPa (45 psi)"],3,"Trailer supply valve (red knob) 45 psi (311 kPa) se neeche apne aap pop out hota hai. Isse tractor ki hawa bachti hai aur trailer ke spring brakes lag jaate hain.","Ghar ka MCB: current gadbad hui to trip ho kar baaki ghar bachata hai. Red knob bhi 45 par trip hota hai.","Red knob 45 par trip."],
+["Air loss rate from one tractor hauling two trailers should not be more than",["28 kPa (4 psi)","21 kPa (3 psi)","62 kPa (9 psi)","41 kPa (6 psi)"],3,"Tractor + 2 trailers ki limit 6 psi per minute hai.","3-4-6 mein sabse bada number 6 = sabse lambi gaadi.","Do trailer = 6 psi."],
+["Low air warning device to be tested when the air pressure is above",["621 kPa (90 psi)","552 kPa (80 psi)","828 kPa (120 psi)","690 kPa (100 psi)"],0,"Low air warning test pressure 90 psi se upar shuru karo, phir brake pump karke girao aur dekho 55 se pehle buzzer baje.","Smoke alarm test karne ke liye pehle alarm 'on' halat mein hona chahiye. Yahan 90+ se start karo.","LAW test: 90 se upar start."],
+["You can inspect the leakage of the air brake chamber only when",["Both brakes applied","Tractor trailer at the level surface","Spring brakes released and service brakes applied","Both brakes released"],2,"Chamber mein hawa tabhi bharti hai jab service brake daba ho, aur spring brakes released hon (spring side mein bhi hawa). Tabhi leak ki awaaz sunayi degi.","Cycle ke tube ka puncture dekhne ke liye pehle hawa bharni padti hai. Khali tube mein leak nahi dikhega.","Spring chhodo, service dabao, phir leak suno."],
+["Two types of air compressor are mounted on the engine with brackets driven with pulleys and",["Mounted on the front axle","By engine and driven by gears","Mounted on the differential","None of the above"],1,"Compressor engine par laga hota hai. Ya to belt/pulley se chalta hai, ya engine ke gears se.","Car ka AC compressor bhi engine ki belt se ghoomta hai.","Compressor = engine ka beta: belt ya gear."],
+["The spring brake test is failed if the vehicle",["Does not move","Stops smoothly in parallel","Stops after 2 m","Stops immediately"],0,"Book key: A. Exam mein yehi tick karna.","Spring brake laga kar low gear mein halka sa khinchao. Normally gaadi ko hilna nahi chahiye.","Exam answer: Does not move (book key A)."," Dhyan do: logic ke hisaab se gaadi move kare to fail hona chahiye. Book ka key A deta hai, isliye exam ke liye A yaad rakho, par concept samjho."],
+["To test the spring brakes",["Apply the spring brakes and put vehicle transmission in gear","Release the spring brakes and put vehicle in transmission","Apply the service brakes and put vehicle in transmission","Release the service brakes and put the vehicle in transmission"],0,"Spring brakes LAGAO, phir gear daal kar halka sa khinchao. Gaadi ruki rahe to spring brakes theek hain.","Parking brake lagi car ko halka accelerator do. Car na hile to handbrake strong hai.","Test karna hai spring ka, to spring hi lagao."],
+["Different brake chamber sizes on same axle will cause",["Tire wear","Brake fade","Imbalanced braking","No braking"],2,"Ek hi axle par alag size ke chamber = ek side zyada zor, doosri side kam. Gaadi brake lagate hi ek taraf kheenchegi.","Do log rassi kheench rahe hain, ek pehalwan, ek bachcha. Rassi pehalwan ki taraf jayegi.","Size alag = zor alag = imbalance."],
+["To test the air brakes, air pressure should be on or over 90 psi and vehicle should be parked at",["Downhill","Uphill","Level surface","In the yard"],2,"Brake test hamesha level (seedhi) surface par hota hai, taaki gaadi khud na ludke aur result sahi aaye.","Weighing scale tedhi zameen par rakho to weight galat aata hai.","Test = level ground."],
+["Brake linings produce friction and are attached to",["Brake chambers","Axles","Brake shoes","Wheels"],2,"Lining (friction material) brake shoe par chipki hoti hai. Shoe drum se ragadti hai, isse gaadi rukti hai.","Cycle ki brake rubber (lining) metal holder (shoe) par lagi hoti hai.","Lining shoe ke tale jaisi."],
+["The air dryer is located",["Between air compressor and service/dry tank","Between air compressor and supply/wet tank","In the middle of the service tank and supply tank","Anywhere of the above"],1,"Air dryer compressor ke turant baad, supply/wet tank se pehle hota hai, taaki tank mein paani kam jaaye.","Nahane ke baad towel pehle, kapde baad mein. Hawa ko pehle sukhao, phir tank mein bhejo.","Compressor, Dryer, Wet tank: C-D-W."],
+["Air compressor should always be inspected when",["Brakes released","The vehicle parked on a level surface","Engine running in low gear","The engine is off"],3,"Compressor engine se chalta hai aur belt ghoomti hai. Haath daalna hai to engine BAND hona chahiye.","Mixer grinder ka blade saaf karna ho to pehle plug nikalte ho.","Haath lagana = engine off."],
+["Air brake inspection must be performed on",["All air brake components","Brake chambers only","Brake pedal only","Airlines only"],0,"Inspection poore system ki hoti hai: compressor, tanks, lines, chambers, slack adjusters, sab.","Doctor full body checkup karta hai, sirf ek ungli nahi dekhta.","Inspection = sab kuch."],
+["What is connected to the brake spider in ‘S’ cam brake system",["Brake chambers","Air brake adjustment indicators","Brake shoes","Service brake pedal"],2,"Spider axle par fixed bracket hai. Brake shoes uspar anchor pin se lagi hoti hain.","Spider = darwaze ki chaukhat, shoe = darwaza, jo chaukhat par hinge se latka hai.","Spider ki taange shoes pakadti hain."],
+["The pushrod is not a part of",["Drum brakes","Wedge brakes","Hydraulic brakes","None of the above"],1,"Book ke hisaab se wedge brakes mein bahar dikhne wala pushrod aur slack adjuster nahi hota. Chamber seedha wedge ko andar dhakelta hai.","S-cam (drum) mein pushrod bahar dikhta hai aur slack adjuster ghumata hai. Wedge mein sab andar chhupa hai.","Wedge = No pushrod (book)."],
+["Air brake chambers are attached to",["Each wheel","Air tanks","Rear wheels","Front wheels"],0,"Har braked wheel ka apna brake chamber hota hai.","Har kamre ka apna fan, ek fan se poora ghar nahi chalta.","Har pahiya, ek chamber."],
+["It does not matter if a small amount of oil is discovered from drainage of the",["Service tank","Main tank","Supply tank","Any tank"],2,"Supply/wet tank compressor ki hawa sabse pehle leta hai, isliye thoda oil/paani wahan normal hai. Service tank mein oil mile to problem hai.","Chai ki chhanni mein patti aana normal hai, cup mein patti aaye to gadbad.","Thoda oil: sirf WET tank mein OK."],
+["The first place where air enters in the air brake system is",["Service tank / Dry tank","Air Compressor","Supply line","Supply tank / Wet tank"],3,"Book key: D (Supply/Wet tank). Compressor hawa banata hai, aur banne ke baad hawa sabse pehle supply/wet tank mein jaati hai. Wahi system ka pehla tank hai.","Kuan (compressor) paani nikalta hai, par ghar mein paani sabse pehle chhat ki tanki (wet tank) mein aata hai.","Pehla stop = WET tank (Q96 mein bhi yahi)."," Dhyan do: compressor bhi option mein hai, par book key D deta hai. Exam ke liye D yaad rakho."],
+["Which of the following will have air brakes",["A car","A pickup truck","A tractor-trailer","A motorcycle"],2,"Bhaari gaadiyon (tractor-trailer, bus) mein air brakes hote hain. Car/pickup/bike mein hydraulic.","18-wheeler rukne se pehle 'pssshh' ki awaaz karta hai, yeh air brake hai.","Bada truck = air brake."],
+["___ brakes are applied when air enters the air brake chamber",["Spring Brakes","Service Brakes","Brake Pedal","Spring and Service Brakes"],1,"Service brakes hawa ANDAR jaane par lagte hain (pedal dabao, hawa chamber mein, brake laga).","Balloon fulao to diwaar ko dhakka deta hai. Hawa andar = dhakka = service brake.","Service = hawa IN."],
+["___ brakes are applied when the air leaves the brake chamber",["Spring Brakes","Service Brakes","Brake Pedal","Spring and Service Brakes"],0,"Spring brakes ulta kaam karte hain. Hawa spring ko dabaye rakhti hai. Hawa NIKLI to spring khul kar brake lagata hai.","Darwaze ka spring closer: tum dhakka (hawa) do to khula, chhodo to apne aap band (brake).","Spring = hawa OUT par lagta."],
+["Brake linings will be contaminated if there is ___ in the brake system",["Dust","Water","Grease and oil","None of the above"],2,"Lining par grease/oil laga to friction khatam, brake phisalne lagte hain.","Tel lage haath se bottle ka dhakkan nahi khulta, haath phisalta hai.","Oil + lining = phisalan."],
+["Airline is rubbed from outside, but there is no air leakage because the inner tube is safe. You should",["Note down in the log book and continue","Have it replaced before moving","Move slowly and monitor it","Fix it yourself and move"],1,"Ghisi hui airline kabhi bhi phat sakti hai. Chalne se PEHLE badlo.","Ghisa hua tyre abhi puncture nahi hua, par highway par phatega. Pehle badalte ho.","Ghisi line = abhi badlo."],
+["Alcohol evaporator or air dryer can",["Stop corrosion","Stop overheating of air brakes","Keep air brakes adjusted","Prevent freezing of an air brake system"],3,"Hawa mein nami (paani) hoti hai. Sardi mein yeh lines mein jam jaata hai. Alcohol evaporator/dryer isse rokta hai.","Canada ki sardi mein car ke washer fluid mein alcohol isliye hota hai ki jame nahi.","Alcohol = anti-freeze."],
+["Air discharged from the service tank should not",["Less moisture than other tanks","Same as other tanks","Have any abnormalities","Does not matter"],2,"Service/dry tank ki hawa saaf honi chahiye: na oil, na paani, na kuch ajeeb.","Filter ke baad wala paani saaf hona chahiye. Agar gandla aaye to filter kharab hai.","Dry tank = bilkul saaf."],
+["There is split-second delay in ___ brake system and there is no delay in application of ___",["Brake shoes, brake drums","Air brakes, hydraulic brakes","Wedge brakes, brake pedal","Rotors, calipers"],1,"Hawa ko lines mein travel karne mein thoda time lagta hai (lag). Hydraulic mein liquid turant pressure deta hai.","Pichkari mein paani (hydraulic) turant nikalta hai. Balloon (air) ko pehle thoda bharna padta hai.","Air = thoda late, Hydraulic = turant."],
+["It is preferable to test the brakes of towing vehicle with",["Tractor brakes","Trailer brakes","Service of tractor brakes","Any brakes"],2,"Towing vehicle (tractor) ke brakes tractor ke service brakes se test karo.","Apni car ka brake test apne pedal se hi karte ho.","Tractor test = tractor service brake."],
+["Air brake system converts the mechanical energy to",["Compressed air","Stopping power","Moving","Heat energy"],3,"Book key: Heat energy. Brakes chalti gaadi ki energy ko friction se garmi (heat) mein badalte hain.","Haath ragdo to garam hote hain. Brake drum bhi ragadne se garam hota hai.","Brake = speed ko heat banao."],
+["Which tank is to be drained first to avoid traveling of moisture in the air brake system",["Service/Dry tank","Anyone","Large tank","Supply/wet tank"],3,"Sabse zyada paani wet/supply tank mein hota hai (pehla tank). Ise pehle drain karo, taaki paani aage na jaaye.","Chhat ka paani pehle upar wali tanki se nikalo, neeche wali baad mein.","Drain: WET pehle."],
+["The main purpose of the governor is to",["Regulate the speed of the engine","Prevent freezing of air brake system","Regulate air pressure","Control the amount of air released to air brakes"],2,"Governor air pressure control karta hai: kab compressor bhare (cut-in) aur kab ruke (cut-out).","AC ka thermostat temperature control karta hai, governor pressure.","Governor = pressure ka boss."],
+["Air compressor draws power from the",["Battery","Transmission","Engine","Wheels"],2,"Compressor engine se chalta hai (belt ya gear). Engine band to compressor band.","Car ka AC bhi engine chalne par hi chalta hai.","Compressor ki taakat = engine."],
+["Air pressure monitoring gauges are located on the ___ of the vehicle",["Instrument panel","Air tanks","Air governor","Attachment to brake chambers"],0,"Gauges dashboard/instrument panel par hote hain, taaki driver hamesha dekh sake.","Speedometer kahan hai? Dashboard par. Air gauge bhi wahin.","Gauge = dashboard."],
+["The pushrod stroke occurs when compressed air enters into",["Air tanks","Airlines","Air brake components","Brake chambers"],3,"Hawa brake chamber mein jaati hai, diaphragm ko dhakelti hai, aur pushrod bahar nikalta hai (stroke).","Injection ka plunger dabao to sui ka liquid aage jaata hai. Chamber mein hawa = plunger ka dhakka.","Chamber mein hawa, pushrod bahar."],
+["When we press the brake pedal, the valves attached under the brake pedal ___ and ___ to apply service brakes",["Opens, supply","Remains the same","Squeezes narrow","No valve attached here"],0,"Pedal ke neeche foot valve (treadle valve) hai. Dabao to khulta hai aur chambers ko hawa supply karta hai.","Paani ka nal ghumao to khulta hai aur paani supply karta hai.","Pedal dabao: valve OPEN, hawa SUPPLY."],
+["Which of the following is a part of the disc brake system",["Lining","Rotor","Drum","Shoe"],1,"Disc brake mein rotor (disc) aur caliper hote hain. Drum aur shoe drum brake ke part hain.","Bike ke front wheel par chamakti gol plate = rotor.","Disc = Rotor + Caliper."],
+["If low air warning device activates on the road",["Pull over and stop immediately","Continue slowly","Tell mechanic at the end of the trip","Keep going"],0,"Warning ka matlab hawa khatam ho rahi hai, jaldi spring brakes lag jaayenge. Turant safe jagah rukko.","Car mein oil pressure light jale to turant gaadi rokte ho, engine bachane ke liye.","Buzzer baja = side lagao."],
+["The spring brakes are for",["Stopping in traffic","Stopping while skidding","Not needed if service brakes working","Parking and for an emergency"],3,"Spring brakes parking aur emergency ke liye hain. Rozana rukne ke liye service brakes.","Car ka handbrake: parking ke liye, traffic mein rukne ke liye nahi.","Spring = Park + Emergency."],
+["Who can adjust air brakes",["Driver","Owner or operator","Certified technician","Any mechanic"],2,"Brakes sirf certified technician adjust kar sakta hai (Ontario rule). Driver sirf check karta hai.","Gas cylinder ka regulator certified banda hi theek karta hai, koi bhi nahi.","Adjust = certified tech."],
+["Air tanks are to be drained",["Never","Daily","Weekly","Monthly"],1,"Har din tanks drain karo, taaki paani/oil system mein na jaaye aur sardi mein na jame.","Roz daant saaf karte ho, mahine mein ek baar nahi.","Drain = Daily (dono D)."],
+["What will happen if the supply/red line and service/blue line are cross-connected to the trailer",["Towing vehicle may lose air","Spring brakes will not release","Service brakes will not work","All or any of the above"],3,"Lines ulti lagi to: spring brakes release nahi honge, service brakes kaam nahi karenge, tractor ki hawa bhi ja sakti hai. Sab kuch ho sakta hai.","Phone charger ki wire ulti jod do to kuch bhi kharab ho sakta hai.","Cross-connect = sab gadbad."],
+["Yellow knob is for ___ brakes and red is for ___ brakes",["Tractor, Trailer","Parking, Emergency","Push, Pull","Trailer, Tractor"],0,"Yellow (square) knob = tractor/system parking brake. Red (octagon) knob = trailer supply/trailer brakes.","Yellow aage (tractor aage hota hai), red peeche (trailer, peeche ki red tail light).","Yellow = Tractor, Red = Trailer (peeche ki laal batti)."],
+["The demand for brakes increases abnormally when we drive",["In traffic","On the multilane highway","At high speed","Underloaded vehicle"],2,"Speed double karo to rukne ke liye 4 guna energy chahiye. High speed = brakes par bahut zyada load.","Cycle dheere chalao to turant ruk jaati hai. Tez chalao to brake dabate dabate door chali jaati hai.","Speed badhi, brake ki mehnat bahut badhi."],
+["DD3 brake chambers equipped spring brakes can be released",["Putting transmission in drive","With acceleration","Pressing service brake pedal and releasing parking brake (may take 3 to 5 seconds)","Pumping down the brake pedal"],2,"DD3 chamber mein mechanical lock hota hai. Release ke liye service pedal dabao aur parking brake chhodo. 3–5 second lag sakte hain.","Kuch gaadiyon mein gear tab tak nahi nikalta jab tak brake pedal na dabao. Waise hi DD3.","DD3: pedal dabao + parking chhodo."],
+["When towing a trailer, you can tell if ABS is working by",["Braking slowly","Slamming on the brakes","Looking at dashboard lights","Looking in driver side mirror on ABS light (small red light on the front corner of trailer driver side)"],3,"Trailer ka ABS light trailer ke driver side par hota hai. Mirror mein dekho: chalu karne par jale aur phir bujh jaaye to ABS theek hai.","Phone on karte hi logo aa kar chala jaata hai, matlab sab theek.","Trailer ABS = mirror mein dekho."],
+["Wedge braking system are",["Do not have push rods","Self-lubricating","Make operation easy","Self-sealing"],0,"Book ke hisaab se wedge brakes mein bahar wale pushrod/slack adjuster nahi hote. Chamber seedha wedge ko dhakelta hai.","Darwaze ke neeche fansaya wedge (gutka): seedha dhakka, koi lever nahi.","Wedge = No pushrod."],
+["DD3 brake chambers are mostly found in",["Trucks","Cars","Coach and transit buses","Boats"],2,"DD3 safety actuator zyadatar buses (coach/transit) mein hote hain.","TTC/GO bus ke peeche jo brakes hote hain, wahan DD3 milega.","DD3 = Bus (Double-Decker bus yaad karo)."],
+["Trailer hand valve/spike brakes are used to apply",["Trailer service brakes","Tractor parking brakes","Trailer spring brakes","None of above"],0,"Hand valve (spike/trolley valve) sirf trailer ke SERVICE brakes lagata hai. Parking ke liye kabhi use mat karo.","Bike ka sirf peeche wala brake. Ek hi hissa rokta hai, parking nahi karta.","Spike = trailer service only."],
+["Most used brakes are",["Spring brakes","Service Brakes","Both of above","Any of the above"],1,"Rozana chalate waqt har baar rukne ke liye service brakes use hote hain.","Car mein pair wala brake din mein 100 baar, handbrake 2 baar.","Roz ka kaam = service."],
+["Which of the following is not a part of the brake system",["‘V’ Brakes","‘S’ Cam","Wedge Brakes","Rotor"],0,"‘V’ brakes air brake system mein hote hi nahi (yeh cycle ke brakes hain). S-cam, wedge, rotor sab hain.","V-brakes mountain cycle mein hote hain, truck mein nahi.","V = Very fake (truck mein nahi)."],
+["Trailer brake system first supplies air to",["Spring Brakes","Service Brakes","Depends upon the manufacturer's set priority","Equally to all"],2,"Kaunse tank/brake ko pehle hawa milegi, yeh manufacturer ki priority (spring priority ya service priority) par depend karta hai.","Pehle kaunsa kamra saaf karna hai, yeh ghar ka maalik decide karta hai.","Priority = company ki marzi."],
+["‘S’ Cam is a component of",["Disc brakes","Drum brakes","Both of above","None of above"],1,"S-cam drum brakes ka part hai. Ghoom kar shoes ko drum par dhakelta hai.","S-cam ghoome to shoes failti hain, jaise ungliyon se band muthhi kholna.","S-cam = Drum (S aur D, dono gol)."],
+["How many air lines are connected in coupling of tractor trailer",["1","2","3","4"],1,"Do air lines: red (supply/emergency) aur blue (service/control).","Phone charger ki do pin: ek power, ek data.","Red + Blue = 2."],
+["Spring brake priority trailer is losing air from service tanks, now it can only be controlled by",["Closing trailer supply valve","Opening the trailer supply valve","Applying trailer service brakes","Applying the trailer hand valve"],0,"Service tank mein hawa nahi to service brakes kaam nahi karenge. Trailer supply valve (red knob) band karo, spring brakes lag jaayenge.","Gaadi ka main brake fail ho gaya to handbrake (spring) se rokte ho.","Service gaya, red knob kheencho."],
+["Spring brake priority trailer brake sub-system releases",["Service brake first","Both brakes at the same time","Not release any brakes","Spring brakes first"],3,"Spring priority system mein pehle spring brakes release hote hain (unhe pehle hawa milti hai).","Naam hi spring PRIORITY hai, to spring pehle.","Priority wala pehle."],
+["How many air line connections go to DD3 safety actuator brake chamber",["4","2","1","3"],3,"DD3 chamber par 3 air lines: service, emergency, aur lock (holding) line.","DD3 mein 3 hai, naam mein bhi ‘3’.","DD3 = 3 lines."],
+["Closed tractor protection valve stops the air supply of",["All trailer lines","Spring brakes","Tractor brakes","All brakes"],0,"Tractor protection valve band hone par trailer ki saari lines ki hawa rok di jaati hai, taaki tractor ki hawa bache.","Ghar ka main valve band karne se bahar ke nal mein paani nahi jaata, andar bacha rehta hai.","Protection valve = trailer ko hawa band."],
+["Trailer supply valve must be ___ when uncoupling",["Pushed in/Opened","Do nothing","Filled in","Pulled out/Closed"],3,"Uncouple karne se pehle red knob BAHAR kheencho (closed). Trailer ke spring brakes lagenge aur tractor ki hawa bachegi.","Kamra chhodne se pehle light band karte ho.","Uncouple = red knob OUT."],
+["Which of the following is not the part of the wedge brake system",["Shoe","Drum","Pushrod","Spider"],2,"Book ke hisaab se wedge brake mein (exposed) pushrod nahi hota. Shoe, drum, spider hote hain.","Wedge mein chamber seedha wedge ko dhakelta hai, beech mein lamba rod nahi.","Wedge = No pushrod (phir se!)."],
+["Brake fade occurs when brakes",["Used frequently on downhills","Used on a level surface","Never used for a long time","Used on uphill"],0,"Utraai par baar baar brake lagao to drums bahut garam, lining ki pakad kam ho jaati hai. Ise brake fade kehte hain.","Garam tawa par tel phisalta hai. Garam drum par lining bhi.","Downhill + brake brake brake = fade. Gear neeche rakho."],
+["Vehicle loses the stopping ability when pushrod exceeds the specified limit. So the brakes must be",["Adjusted all the time","Lubricated","Changed","Covered"],0,"Pushrod stroke limit se zyada = brakes dheele. Brakes hamesha adjusted rehne chahiye.","Cycle ki brake wire dheeli ho to lever handle tak chala jaata hai aur cycle nahi rukti.","Lamba stroke = dheela brake = adjust."],
+["Which of the following is a part of a disc brake system",["Camshaft","Rotors","Slack adjusters and cam shaft","Brake drums"],1,"Disc brake = rotor + caliper + pads. Camshaft, drum drum brake ke part hain.","Bike ki chamakti disc plate = rotor.","Disc = Rotor."],
+["Which of the following is not a part of the disc brake system",["Shoe","Pads","Rotors","Caliper"],0,"Shoe drum brake ka part hai. Disc mein pads hote hain, shoe nahi.","Drum = shoe (joota), Disc = pad (gadda).","Disc mein PAD, drum mein SHOE."],
+["Which of the following are helpful in reducing heat in the air brake system",["Retarders","Engine Brakes","Auxiliary brakes","Any of the above"],3,"Retarder, engine brake (jake brake), auxiliary brakes sab service brakes ka kaam kam karte hain, isliye heat kam.","Utraai par car ko low gear mein rakhte ho taaki brake kam dabana pade.","Sab helper brakes = heat kam."],
+["Which is important to make sure maximum braking ability is available",["Driver with long legs","Level surface road","Adjusted brakes","Paved road"],2,"Poori braking tabhi milegi jab brakes sahi adjusted hon.","Guitar ki string tight (adjusted) ho tabhi sahi awaaz.","Max braking = adjusted brakes."],
+["If you find a major defect in the air brake system, you should",["Not drive the vehicle until the defect is repaired","Inform the operator and move slowly","Note a defect in the log book and continue","Major defects are not important for vehicle safety"],0,"Major defect = gaadi nahi chalani jab tak repair na ho. Yeh law hai.","Car ke brake fail hon to garage tak tow karwate ho, khud nahi chalate.","Major defect = no drive."],
+["Brake adjustment can be figured out by",["Looking at the brakes","Feeling brake pedal application","Looking at air brake monitoring gauges","Marking and measure a pushrod method"],3,"Pushrod par mark lagao, brake apply karwao, aur naapo kitna bahar aaya (stroke). Yahi sahi tareeka hai.","Bachche ki height diwaar par mark laga kar naapte ho, andaze se nahi.","Adjustment = mark + measure."],
+["Brake drums can overheat due to",["Using brakes in traffic","Braking normally","Using brakes on the downhill","Using brakes in summer"],2,"Lambi utraai par lagatar brake = drum overheat.","Pahaad se utarti bus ke brakes se dhuaan/badboo aati hai.","Downhill = garam drum."],
+["Full braking ability must be available on",["Highways","Gravel roads","Weigh stations","None of the above"],0,"Book key: Highways. Tez speed par poori braking hamesha ready honi chahiye.","Highway par 100 km/h par achanak koi ruk jaaye to poora brake chahiye.","Highway = full brake ready."],
+["Overloading and speeding needs more braking power",["Same braking power","At all times","Ten times at high speed and five times more when loaded","One time and two times"],1,"Book key: B (at all times). Overload ya over-speed mein hamesha zyada braking power chahiye.","Bhari bori wali cycle ya tez cycle, dono ko rokna mushkil.","Book answer: At all times."],
+["The main difference between drum brakes and wedge brakes is",["More braking power","Less wear and tear","No exposed push rods","No difference"],2,"Wedge brakes mein bahar dikhne wala pushrod nahi hota. Yahi main fark hai.","Drum (S-cam) mein rod aur slack adjuster bahar dikhte hain, wedge mein sab andar.","Wedge = no exposed pushrod."],
+["Which of the following will affect the braking ability",["Your vehicle speed","Engine weight","Your height","All of the above"],0,"Speed braking ko sabse zyada affect karti hai. Speed double to stopping distance lagbhag 4 guna.","50 par ruki gaadi turant, 100 par door jaa kar rukti hai.","Speed = sabse bada dushman."],
+["When inspecting air brakes, a driver should wear",["Safety shoes","High visible safety vest","Safety glasses","All of the above"],3,"Shoes, hi-vis vest, glasses: teeno pehno.","Construction site par sab kuch pehen kar jaate ho.","Safety = sab kuch."],
+["The driver should apply wheel chocks when inspecting air brakes",["Driver leaves the cab without applying brakes","The vehicle is not at a safe location","Driver leaves the cab under any circumstances","Any of the above"],3,"In sab haalaton mein wheel chocks lagao, taaki gaadi ludke nahi.","Slope par car khadi karo to pahiye ke neeche patthar rakhte ho.","Chock = hamesha safe."],
+["Manual slack adjusters can only be adjusted by",["Pressing brake pedal 6 times","Certified technician","Anyone","Driver or operator"],1,"Ontario mein brake adjustment sirf certified technician karega.","Wiring sirf licensed electrician karta hai.","Slack adjust = certified tech."],
+["To test the spring brakes",["Put vehicle in drive, move a bit with spring brakes applied","Release the spring brakes and put vehicle in drive","Apply the service brakes and put vehicle in drive","Release the service brakes and put the vehicle in drive"],0,"Spring brakes laga kar gear mein halka sa khinchao. Gaadi ruki rahe to theek.","Handbrake laga kar car ko halka gas do. Na hile to handbrake strong.","Spring lagao, halka kheencho."],
+["Brake chambers of size 36 are marked with",["A tag","Square port","Yellow and black","With size marked on it"],3,"Book key: size chamber par likha (marked) hota hai.","Kapdon par size ka tag likha hota hai (M, L).","Size 36 = size likha hota hai."],
+["Air compressor should always be inspected when",["Brakes are released","The tractor parked on a level surface","Engine running in low gear","The engine is off"],3,"Engine band karke hi compressor aur belt check karo.","Pankha saaf karne se pehle switch band.","Compressor check = engine off."],
+["Air brake inspection starts from",["Air brake components","Engine components","Brake pedal","Fuel lines"],0,"Air brake inspection air brake components se shuru hoti hai.","Brake check mein fuel line ka kya kaam?","Air brake check = air brake parts."],
+["___ are connected to the brake spider in ‘S’ cam brake system",["Brake chambers","Air brake adjustment indicators","Brake shoes","Service brake pedal"],2,"Spider par brake shoes lagi hoti hain (anchor pins se).","Spider ki taange shoes ko pakadti hain.","Spider + Shoes."],
+["The pushrod is not a part of",["Drum brakes","Wedge brakes","Hydraulic brakes","None of above"],1,"Book: wedge brakes mein (exposed) pushrod nahi hota.","Same sawaal pehle aaya tha: Wedge = no pushrod.","Wedge = No pushrod."],
+["The drainage valve is not working, it must be",["Kept open","Repaired","Kept closed all times","Noted in the log book"],1,"Kharab drain valve repair karo. Bina drain ke tank mein paani bharta rahega.","Toilet ka flush kharab ho to theek karwaate ho, sirf diary mein nahi likhte.","Kharab = repair."],
+["The first place where air enters in the air brake system is",["Service tank / Dry tank","Engine","Supply line","Supply tank / Wet tank"],3,"Compressor ke baad hawa sabse pehle supply/wet tank mein aati hai.","Kuan paani nikalta hai, paani pehle chhat ki tanki mein aata hai.","Compressor na ho to WET tank."],
+["The automatic slack adjusters must be inspected",["As frequently as manual slack adjusters","Less frequently as manual slack adjuster","By driver and noted in the log book"],0,"Automatic slack adjuster ko bhi utni hi baar check karo jitna manual ko. ‘Automatic’ ka matlab ignore karna nahi.","Automatic car ka bhi oil check karte ho.","Auto ho ya manual, check barabar."],
+["Airline is rubbed from outside, but no air leakage because the inner tube is safe",["Note down in the log book and continue","Have it replaced and move","Move slowly and monitor it","Fix it yourself and move"],1,"Ghisi line pehle replace karo, phir chalo.","Ghisa tyre highway par phatega.","Ghisi line = replace."],
+["Which of the following will have air brakes",["A car","A pickup truck","A tractor-trailer","A motorcycle"],2,"Tractor-trailer mein air brakes.","‘Pssshh’ wala truck.","Bada truck = air brake."],
+["It is preferable to test the brakes of towing vehicle with",["Tractor brakes","Trailer brakes","Service brakes","Any brakes"],2,"Towing vehicle ke service brakes se test karo.","Apni gaadi apne pedal se test.","Service brake se test."],
+["ABS system",["Prevents the wheel lock but increases stopping distance","Prevents the wheel lock and decreases stopping distance","Allows the wheel lock and increases stopping distance","Allows the wheel lock and decreases stopping distance"],0,"Book key: A. ABS pahiye lock nahi hone deta (steering control bachta hai), par kuch surfaces (gravel/barf) par rukne ki doori badh sakti hai.","ABS pump-pump karke brake chhodta aur lagata hai, isliye gaadi seedhi rehti hai par thodi door ja kar rukti hai.","ABS = No lock, thoda lamba stop."],
+["What to do when low air warning device activates on the road",["Pull over and stop immediately","Continue slowly","Tell mechanic at the end of the trip","Keep going"],0,"Turant safe jagah rukko.","Oil light jale to gaadi rokte ho.","Buzzer = rukko."],
+["The spring brakes are for",["Stopping in traffic","Stopping on a skid","Regular use","Parking and for an emergency"],3,"Parking + emergency.","Handbrake jaisa.","Spring = Park + Emergency."],
+["Who can adjust the air brakes",["Driver","Owner or operator","Certified technician","Any mechanic"],2,"Certified technician.","Licensed electrician jaisa.","Adjust = certified tech."],
+["You can make sure that air tanks are securely attached to the vehicle by",["Looking at them","Pulling on them","Hammering near air tanks","Any of the above"],1,"Tank ko haath se kheench kar/hila kar dekho, dheela to nahi.","Shelf lagane ke baad halka kheench kar dekhte ho, mazboot hai ya nahi.","Secure check = kheencho."],
+["Do not drive the vehicle if the brake chamber is caged. Because caging",["Disables the service brake chamber","Disables the spring/emergency brakes","Increases braking power","Adjust the brakes"],1,"Caging bolt spring ko daba kar band kar deta hai, matlab spring/emergency brake kaam nahi karega.","Mousetrap ka spring baandh do to woh chalega hi nahi.","Caged = spring brake band."],
+["Yellow knob is for ___ brakes and red is for ___ brakes and located on tractor dashboard",["Tractor, Trailer","Parking, Emergency","Push, Pull","Trailer, Tractor"],0,"Yellow = tractor, red = trailer.","Red peeche ki laal batti jaisa = trailer.","Yellow aage, Red peeche."],
+["The demand for brakes increases abnormally when",["Driving in traffic","Driving on the highway","We go over speed","The vehicle is not loaded"],2,"Over speed par brakes par bahut zyada load padta hai.","Tez cycle rokna mushkil.","Speed = zyada demand."],
+["DD3 safety equipped spring brake chambers can be released with",["Transmission","Accelerator","Press brake pedal and release the spring brake","Pump the brake pedal"],2,"Service pedal dabao aur parking brake chhodo.","Pedal dabao tabhi gear nikle, waisa hi.","DD3: pedal + release."],
+["When towing a trailer, you can tell ABS is working by",["Braking slowly","Slamming on the brakes","Looking at dashboard lights","Looking at side view mirror for (small light on the rear left corner of trailer driver side)"],3,"Mirror mein trailer ki ABS light dekho.","Light jali aur bujhi = theek.","ABS = mirror."],
+["Wedge braking system are",["Can not be measured","Self-lubricating","Self-operating","Self-sealing"],0,"Wedge brake mein pushrod andar chhupa hai, isliye stroke bahar se measure nahi ho sakta.","Jo dikhe hi nahi, use naapo kaise?","Wedge = naap nahi sakte."],
+["Tractor protection valve can be tested by disconnecting trailer service line and",["Applying service brakes","Turning off the engine","Applying spring brakes","Running the engine at 600 to 900 rpm"],0,"Blue (service) line kholo, phir service brake dabao. Hawa thodi der mein band ho jaani chahiye. Tractor protection valve tractor ki hawa bachata hai.","Pipe kaat kar nal kholo. Agar main valve theek hai to paani ruk jaayega.","Blue line kholo + brake dabao."],
+["DD3 brake chambers are mostly found in",["Trucks","Cars","Buses and coaches","Boats"],2,"Buses mein.","Double-decker bus = DD.","DD3 = Bus."],
+["Trailer hand valve located on the tractor dashboard is used to apply",["Trailer service brakes","Tug test","Trailer spring brakes","None of above"],0,"Hand valve = trailer service brakes.","Sirf peeche wala brake.","Spike = trailer service."],
+["Most powerful brakes are",["Hand brakes","Service Brakes","Both of above","Any of the above"],1,"Service brakes sabse powerful hain, poori gaadi rokne ke liye.","Car ka foot brake handbrake se kahin zyada powerful.","Service = sabse powerful."],
+["Which of the following is not a part of the brake system",["‘Q’ Brakes","‘S’ Cam","Wedge Brakes","Rotor"],0,"‘Q’ brakes naam ki koi cheez nahi hai.","Fake naam pehchano: Q aur V brakes nahi hote.","Q = Question mark = fake."],
+["Trailer brake system first supplies air to",["Spring Brakes","Service Brakes","Depends upon the manufacturer's set priority","Equally to all"],2,"Manufacturer ki priority par depend.","Ghar ka maalik decide karta hai.","Priority = company."],
+["‘S’ Cam is a component of",["Disc brakes","Drum brakes","Both of above","None of above"],1,"Drum brakes.","S-cam ghoome to shoes drum par.","S-cam = Drum."],
+["How many airlines to be connected when coupling",["1","2","3","4"],1,"Do: red aur blue.","Do pin wala charger.","Red + Blue = 2."],
+["Spring brake priority trailer losing air from service tanks, now it can only be controlled by",["Closing trailer supply valve","Opening the trailer supply valve","Applying trailer service brakes","Applying the trailer hand valve"],0,"Red knob kheench kar spring brakes lagao.","Main brake fail to handbrake.","Red knob kheencho."],
+["Spring brake priority trailer brake subsystem releases",["Service brake first","Both brakes same time","No brakes","Spring brakes first"],3,"Spring brakes pehle.","Priority wala pehle.","Spring priority = spring pehle."],
+["How many airlines go to DD3 safety actuator brake chamber",["4","2","1","3"],3,"3 lines.","DD3 mein 3.","DD3 = 3."],
+["Closed tractor protection valve stops the air supply to",["Trailer service line","Spring brakes","Tractor brakes","All brakes"],0,"Trailer service line ki hawa rukti hai.","Main valve band, bahar ka nal sookha.","Protection valve = trailer line band."],
+["Trailer supply valve must be ___ when uncoupling",["Pushed in/Opened","Do nothing","Filled in","Pulled out/Closed"],3,"Red knob bahar kheencho.","Kamra chhodo to light band.","Uncouple = red OUT."],
+["Which of the following is not the part of the wedge brake system",["Shoes","Drums","Backing plate","Pushrods"],3,"Wedge mein (exposed) pushrod nahi.","Wedge = no rod.","Wedge = No pushrod."],
+["Easiest way to test trailer's spring brakes is",["Disconnect trailer airlines","Pull out the trailer supply valve","Apply spike brakes","Any of the above"],1,"Red knob (trailer supply valve) kheencho. Trailer ke spring brakes lag jaayenge, phir halka kheench kar test karo.","Switch off karo aur dekho light bujhi ya nahi. Sabse aasaan test.","Red knob kheencho = trailer spring test."],
+["Brake fade occurs when brakes",["Used frequently on downhills","Used on the level surface","Never used for a long time","Using brakes on uphill"],0,"Utraai par baar baar brake.","Garam tawa.","Downhill = fade."],
+["Vehicle loses the stopping ability when pushrod exceeds the specified limit. So the brakes must be",["Adjusted","Lubricated","Changed","Covered"],0,"Adjust karo.","Dheeli brake wire.","Lamba stroke = adjust."],
+["When testing air brake chambers, you should look for",["Mismatched slack adjuster lengths","Non manufactured holes","Cracks on the chambers","All of the above"],3,"Teeno cheezein check karo: alag lambai ke slack adjusters, extra chhed, aur cracks.","Gaadi khareedte waqt sab dekhte ho: dent, scratch, chhed.","Chamber check = sab kuch."],
+["Which of the following is a part of a disc brake system",["Camshaft","Rotors","Slack Adjusters","Brake Drums"],1,"Rotor.","Bike ki disc.","Disc = Rotor."],
+["Which of the following is not a part of the disc brake system",["Screws","Spider","Rotors","Caliper"],0,"Book key: A (Screws).","Rotor aur caliper to disc brake ke main part hain.","Exam answer: Screws (book key A)."," Dhyan do: logic se Spider bhi disc ka part nahi (woh drum brake ka hai). Book key A deta hai, exam ke liye A yaad rakho."],
+["Which of the following increase heat in the air brake system",["Retarders","Engine Brakes","Auxiliary brakes","Repeated use of brakes"],3,"Baar baar brake = heat badhti hai. Retarder/engine brake heat KAM karte hain.","Baar baar haath ragdo, aur garam.","Repeated use = heat."],
+["Brake fade can lead to",["Brake failure","Tire blowout","Safety valve open","Air loss"],0,"Fade badhta gaya to brakes poori tarah fail ho sakte hain.","Thaka hua insaan (fade) aage chal kar gir jaata hai (failure).","Fade ka anjaam = failure."],
+["As per HTA, how often do air brakes need to be inspected",["Weekly","Daily","Hourly","Monthly"],1,"Har din (daily inspection / pre-trip).","Roz subah pre-trip check.","Inspection = Daily."],
+["Which brakes can be used for the trailer's tug test",["Service brakes","Any brakes","Tractor spring brakes","Spike or trailer spring brakes"],3,"Tug test mein sirf trailer ke brakes lagao (spike ya trailer spring), phir tractor se halka kheencho. Trailer na hile to coupling aur brakes theek.","Rassi ka ek sira pakad kar kheencho, dekho bandha hai ya nahi.","Tug test = trailer brake + tractor se kheencho."]
+];
+const L="ABCD", $=s=>document.querySelector(s), app=$("#app");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function gauge(pct){
+  const g=$("#gauge"),cx=120,cy=108,r=88,psi=v=>Math.PI*(1.15-1.3*v/150);
+  const pt=(v,rr)=>[cx+rr*Math.cos(psi(v)),cy-rr*Math.sin(psi(v))];
+  const arc=(a,b,col,w)=>{const[x1,y1]=pt(a,r),[x2,y2]=pt(b,r),lg=(b-a)/150*234>180?1:0;return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} 1 ${x2} ${y2}" stroke="${col}" stroke-width="${w}" fill="none"/>`};
+  let t=arc(0,150,"#2c2f35",16)+arc(0,55,"#d7191c",16)+arc(100,145,"#2f9e5b",16);
+  for(const v of [0,55,80,100,145]){const[x,y]=pt(v,r-24),[a,b]=pt(v,r-9),[c,d]=pt(v,r+9);t+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" fill="#c4c8ce" font-size="12" text-anchor="middle" font-family="Archivo">${v}</text>`}
+  const v=Math.max(0,Math.min(150,pct*1.45)),[nx,ny]=pt(v,r-14);
+  t+=`<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#f5b800" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="10" fill="#f5b800"/>`;
+  t+=`<text x="${cx}" y="${cy+50}" fill="#fff" font-size="28" font-weight="800" text-anchor="middle" font-family="Archivo">${Math.round(pct)}%</text><text x="${cx}" y="${cy+70}" fill="#aeb3ba" font-size="12" text-anchor="middle" font-family="Archivo">${pct<55?"Low air! Aur practice":pct<80?"Theek hai, aur bharo":"Full pressure 💪"}</text>`;
+  g.innerHTML=t;
+}
+function stats(){
+  const done=S?S.right+S.wrong:0;
+  $("#sScore").textContent=S?S.right:0;$("#sWrong").textContent=S?S.wrong:0;$("#sStreak").textContent=S?S.streak:0;
+  $("#sLeft").textContent=S?S.queue.length-S.i:"–";
+  $("#prog").style.width=S?(100*S.i/S.queue.length)+"%":"0";
+  gauge(done?100*S.right/done:0);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function home(){
+  S=null;stats();
+  const wrong=store.get("abq-wrong",[]),best=store.get("abq-best",null);
+  app.innerHTML=`<p class="q" style="margin-top:0">Game kaise khelna hai?</p>
+  <p>Har sawaal ka option tap karo (ya keyboard par 1–4 dabao). Galat hua to sahi answer, <b>kyun</b>, ek <b>example</b> aur yaad rakhne ki <b>trick</b> milegi. Galat sawaal end mein dobara aayenge. Gauge ki suiyaan aapki accuracy dikhati hai, aur uske numbers (55, 80, 100, 145) bhi exam ke numbers hain.</p>
+  <div class="modes">
+   <button class="mode" data-m="quick"><b>⚡ Quick 20</b><span>20 random sawaal</span></button>
+   <button class="mode" data-m="shuffle"><b>🔀 Sab 135, shuffle</b><span>Poora chapter, random order</span></button>
+   <button class="mode" data-m="order"><b>📖 Sab 135, order mein</b><span>Book jaisa, 1 se 135</span></button>
+   ${wrong.length?`<button class="mode" data-m="wrong" style="border-color:var(--red)"><b>🔁 Galat wale (${wrong.length})</b><span>Pichhli baar jo galat hue</span></button>`:""}
+  </div>
+  <div class="range"><span>Ya range chuno: Q</span><input id="rf" type="number" min="1" max="135" value="1" inputmode="numeric"><span>se Q</span><input id="rt" type="number" min="1" max="135" value="34" inputmode="numeric"><button class="btn ghost" id="rgo">Shuru</button></div>
+  ${best?`<p class="note" style="margin-top:20px">Pichhla best: ${best.r}/${best.n} (${Math.round(100*best.r/best.n)}%)</p>`:""}`;
+  app.querySelectorAll(".mode").forEach(b=>b.onclick=()=>{const m=b.dataset.m,all=Q.map((_,i)=>i);
+    start(m==="quick"?shuffle(all).slice(0,20):m==="shuffle"?shuffle(all):m==="order"?all:shuffle(wrong.slice()))});
+  $("#rgo").onclick=()=>{let f=+$("#rf").value||1,t=+$("#rt").value||135;f=Math.max(1,Math.min(135,f));t=Math.max(f,Math.min(135,t));start(Q.map((_,i)=>i).slice(f-1,t))};
+}
+function start(list){S={queue:list,i:0,right:0,wrong:0,streak:0,missed:[],retry:false,base:list.length};show()}
+function show(){
+  stats();
+  if(S.i>=S.queue.length){
+    if(!S.retry&&S.missed.length){S.retry=true;S.queue=S.queue.concat(shuffle(S.missed.slice()));
+      app.innerHTML=`<p class="q">🔁 Revision round</p><p>${S.missed.length} sawaal galat hue the. Ab dobara aayenge, dekhte hain yaad hue ya nahi.</p><div class="row"><button class="btn yel" id="go">Chalo</button></div>`;
+      $("#go").onclick=show;$("#go").focus();return}
+    return done();
+  }
+  const n=S.queue[S.i],[q,o]=Q[n];S.locked=false;
+  const order=[0,1,2,3].slice(0,o.length);
+  app.innerHTML=`<div class="qn"><span>Q${n+1} · Book ka sawaal</span><span>${S.i+1} / ${S.queue.length}${S.i>=S.base?" · Revision":""}</span></div>
+  <p class="q">${esc(q)}</p>
+  <div class="opts">${order.map(k=>`<button class="opt" data-k="${k}"><span class="k">${L[k]}</span><span>${esc(o[k])}</span></button>`).join("")}</div><div id="fb"></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+}
+function pick(k){
+  if(S.locked)return;S.locked=true;
+  const n=S.queue[S.i],[,o,a,w,e,t,nt]=Q[n],ok=k===a,rev=S.i>=S.base;
+  app.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===a)b.classList.add("good");else if(kk===k)b.classList.add("bad")});
+  if(!rev){if(ok){S.right++;S.streak++}else{S.wrong++;S.streak=0;S.missed.push(n)}}else{ok?S.streak++:S.streak=0}
+  const wl=new Set(store.get("abq-wrong",[]));ok?wl.delete(n):wl.add(n);store.set("abq-wrong",[...wl]);
+  const praise=["Sahi! 🎯","Bilkul sahi! ✅","Shabaash! 🚛","Ekdum correct! 💪"][Math.floor(Math.random()*4)];
+  $("#fb").innerHTML=`<div class="fb ${ok?"":"wrong"}">
+   <h3>${ok?praise:"Galat ❌ Sahi answer: "+L[a]+") "+esc(o[a])}</h3>
+   <p><span class="lab">Kyun? </span>${esc(w)}</p>
+   ${ok?"":`<p><span class="lab">Example: </span>${esc(e)}</p>`}
+   <p class="trick">🧠 Yaad rakho: ${esc(t)}</p>
+   ${nt?`<p class="note">⚠️${esc(nt)}</p>`:""}
+  </div><div class="row"><button class="btn" id="nx">Agla sawaal →</button><button class="btn ghost" id="qt">Band karo</button></div>`;
+  $("#nx").onclick=()=>{S.i++;show();window.scrollTo({top:0})};$("#qt").onclick=done;
+  stats();$("#nx").focus({preventScroll:true});
+  $("#fb").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"nearest"});
+}
+function done(){
+  const n=S.right+S.wrong,p=n?Math.round(100*S.right/n):0,best=store.get("abq-best",null);
+  if(n&&(!best||S.right/n>best.r/best.n))store.set("abq-best",{r:S.right,n});
+  stats();
+  app.innerHTML=`<p class="big">${S.right}/${n}</p><p class="q">${p>=80?"Pass level! 🎉 Exam ke liye ready ho rahe ho.":p>=55?"Accha hai. Galat wale ek baar aur karo.":"Low air! 🚨 Galat wale dobara practice karo."}</p>
+  ${S.missed.length?`<p class="lab">Yeh sawaal galat hue the:</p><ul class="wl">${[...new Set(S.missed)].map(i=>`<li>Q${i+1}. ${esc(Q[i][0])}<br><span class="a">✔ ${L[Q[i][2]]}) ${esc(Q[i][1][Q[i][2]])}</span> · <span class="note">${esc(Q[i][5])}</span></li>`).join("")}</ul>`:""}
+  <div class="row">${S.missed.length?`<button class="btn red" id="again">Galat wale dobara</button>`:""}<button class="btn ghost" id="home">Home</button></div>`;
+  const m=[...new Set(S.missed)];
+  if($("#again"))$("#again").onclick=()=>start(shuffle(m));
+  $("#home").onclick=home;
+}
+document.addEventListener("keydown",e=>{
+  if(!S||e.target.tagName==="INPUT")return;
+  const i="1234".indexOf(e.key);if(i>=0&&!S.locked&&document.querySelector(".opt")){const b=document.querySelector(`.opt[data-k="${i}"]`);if(b)b.click()}
+  else if((e.key==="Enter"||e.key==="ArrowRight")&&S.locked&&$("#nx")){e.preventDefault();$("#nx").click()}
+});
+home();
+}
+</script>
+</body>
+</html>
