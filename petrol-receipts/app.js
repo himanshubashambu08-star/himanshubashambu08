@@ -420,6 +420,7 @@ function openEditor(r) {
   }
   setPhoto(r?.thumb || null);
   photoChanged = false;
+  hideCompare();
   updateHint();
   editor.showModal();
   if (r?.hasPhoto) {
@@ -512,6 +513,7 @@ form.addEventListener('input', (e) => {
     if (l && t != null) form.pricePerLitre.placeholder = (t / l).toFixed(3);
   }
   if (['total', 'litres', 'pricePerLitre'].includes(n)) autoTax();
+  if (!$('#compareBox').hidden && ['date', 'vehicle', 'total', 'litres', 'pricePerLitre'].includes(n)) renderCompare();
   updateHint();
 });
 
@@ -816,6 +818,82 @@ function applyScan(data) {
   return filled;
 }
 
+/* ---------- Compare with the last fill-up ---------- */
+
+function fmtPrice(n) {
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: settings.currency || 'CAD', minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(n);
+  } catch {
+    return n.toFixed(3);
+  }
+}
+
+/** Price per unit of a receipt: the printed price, or total ÷ volume. */
+const unitPrice = (r) => (r.pricePerLitre != null ? r.pricePerLitre : r.litres && r.total != null ? r.total / r.litres : null);
+
+/** The fill-up just before this one (same vehicle when possible), ignoring the receipt being edited. */
+function previousFill(date, vehicle) {
+  const self = receipts.find((r) => r.id === editingId);
+  const before = (r) => r.date < date || (r.date === date && r.createdAt < (self?.createdAt ?? Date.now()));
+  const list = receipts.filter((r) => r.id !== editingId && r.date && before(r));
+  const sameCar = vehicle ? list.filter((r) => (r.vehicle || '').toLowerCase() === vehicle.toLowerCase()) : [];
+  const pool = sameCar.length ? sameCar : list;
+  return pool.sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1))[0] || null;
+}
+
+function hideCompare() {
+  const box = $('#compareBox');
+  box.hidden = true;
+  box.innerHTML = '';
+}
+
+/** One row: this fill vs last fill, coloured green when it is in your favour. */
+function compareRow(label, now, prev, fmt, diffText, lowerIsBetter) {
+  if (now == null || prev == null) return '';
+  const d = now - prev;
+  let tag = '<span class="same">same as last time</span>';
+  if (Math.abs(d) >= 0.0005) {
+    const cls = lowerIsBetter == null ? 'neutral' : (d < 0) === lowerIsBetter ? 'good' : 'bad';
+    tag = `<span class="${cls}">${d > 0 ? '▲' : '▼'} ${diffText(Math.abs(d), d > 0)}</span>`;
+  }
+  return `<li><b>${label}</b> ${fmt(now)} <span class="muted">(last: ${fmt(prev)})</span> ${tag}</li>`;
+}
+
+function renderCompare() {
+  const box = $('#compareBox');
+  const date = form.date.value || todayIso();
+  const prev = previousFill(date, form.vehicle.value.trim());
+  const now = { litres: num(form.litres.value), pricePerLitre: num(form.pricePerLitre.value), total: num(form.total.value) };
+  if (!prev || (now.total == null && now.litres == null && now.pricePerLitre == null)) {
+    hideCompare();
+    return;
+  }
+  const u = settings.unit;
+  const nowPrice = unitPrice(now), prevPrice = unitPrice(prev);
+  const rows = [
+    compareRow(`Price / ${u}:`, nowPrice, prevPrice, fmtPrice,
+      (d, up) => `${fmtNum(d * 100, 1)}¢/${u} ${up ? 'costlier' : 'cheaper'}`, true),
+    compareRow('Total:', now.total, prev.total, money, (d, up) => `${money(d)} ${up ? 'more' : 'less'}`, true),
+    compareRow('Filled:', now.litres, prev.litres, (v) => `${fmtNum(v, 2)} ${u}`, (d, up) => `${fmtNum(d, 2)} ${u} ${up ? 'more' : 'less'}`, null),
+  ].join('');
+  let verdict = '';
+  if (nowPrice != null && prevPrice != null && now.litres) {
+    const diff = round2((nowPrice - prevPrice) * now.litres);
+    const atOld = round2(prevPrice * now.litres);
+    verdict = Math.abs(diff) < 0.01
+      ? '<p class="verdict">Same price as last time.</p>'
+      : `<p class="verdict ${diff < 0 ? 'good' : 'bad'}">At last time’s price this fill would have cost ${money(atOld)} — you ${diff < 0 ? 'saved' : 'paid'} <b>${money(Math.abs(diff))}</b>${diff < 0 ? '' : ' extra'}.</p>`;
+  }
+  if (!rows && !verdict) {
+    hideCompare();
+    return;
+  }
+  box.innerHTML =
+    `<p class="compare-head">⛽ vs last fill-up · ${esc(fmtDate(prev.date))}${prev.station ? ' · ' + esc(prev.station) : ''}</p>` +
+    `<ul>${rows}</ul>${verdict}`;
+  box.hidden = false;
+}
+
 async function runScan() {
   if (!pendingPhoto) {
     notify('Add a photo of the receipt first.');
@@ -840,6 +918,7 @@ async function runScan() {
       return;
     }
     const filled = applyScan(data);
+    if (filled) renderCompare();
     status.textContent = filled
       ? `Filled ${filled} field${filled === 1 ? '' : 's'} from the photo (highlighted). Check them before saving.`
       : 'Couldn’t find details on this receipt. Enter them by hand.';
@@ -1151,7 +1230,7 @@ $('#settingsForm').addEventListener('submit', async (e) => {
 
 /* ---------- Accounts (Firebase) ---------- */
 
-const APP_VERSION = '2026.10.25-fast3';
+const APP_VERSION = '2026.12.08-compare';
 const FIREBASE_VERSION = '10.12.2';
 const cloudConfig = window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey ? window.FIREBASE_CONFIG : null;
 let signUpMode = false;

@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'fuel-receipts-v3';
+const VERSION = 'fuel-receipts-v4';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest', './icon.svg', './firebase-config.js'];
 
 self.addEventListener('install', (e) => {
