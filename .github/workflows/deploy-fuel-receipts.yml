@@ -3,7 +3,7 @@ name: Deploy Fuel Receipts to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['petrol-receipts/**']
+    paths: ['petrol-receipts/**', 'ghar-design-studio/**']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - run: cp -r ghar-design-studio petrol-receipts/ghar-design-studio
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
