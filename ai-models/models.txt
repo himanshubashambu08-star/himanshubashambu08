@@ -1,0 +1,22 @@
+# alias                 openrouter-model-id                       note
+qwen3-coder             qwen/qwen3-coder                          Qwen3-Coder 480B-A35B (best open coding agent)
+qwen3-coder-30b         qwen/qwen3-coder-30b-a3b-instruct         Qwen3-Coder 30B-A3B (cheap, fast)
+glm-4.6                 z-ai/glm-4.6                              Zhipu GLM-4.6
+glm-4.5-air             z-ai/glm-4.5-air                          Zhipu GLM-4.5-Air
+kimi-k2                 moonshotai/kimi-k2                        Moonshot Kimi K2
+deepseek-v3.1           deepseek/deepseek-chat-v3.1               DeepSeek V3.1
+deepseek-r1             deepseek/deepseek-r1                      DeepSeek R1 (reasoning)
+gpt-oss-120b            openai/gpt-oss-120b                       OpenAI gpt-oss 120B
+gpt-oss-20b             openai/gpt-oss-20b                        OpenAI gpt-oss 20B
+devstral                mistralai/devstral-small                  Mistral Devstral
+minimax-m2              minimax/minimax-m2                        MiniMax M2
+qwen3-235b              qwen/qwen3-235b-a22b                      Qwen3 235B (general)
+llama-4-maverick        meta-llama/llama-4-maverick               Meta Llama 4 Maverick
+llama-3.3-70b           meta-llama/llama-3.3-70b-instruct         Meta Llama 3.3 70B
+gemma-3-27b             google/gemma-3-27b-it                     Google Gemma 3 27B
+mistral-small           mistralai/mistral-small-3.2-24b-instruct  Mistral Small 3.2
+phi-4                   microsoft/phi-4                           Microsoft Phi-4
+# Amazon (NOT open source; closest match to "Amazon Ergo", which doesn't exist on OpenRouter)
+amazon-nova-pro         amazon/nova-pro-v1                        Amazon Nova Pro
+amazon-nova-lite        amazon/nova-lite-v1                       Amazon Nova Lite
+amazon-nova-micro       amazon/nova-micro-v1                      Amazon Nova Micro
